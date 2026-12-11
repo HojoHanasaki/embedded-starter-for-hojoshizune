@@ -1,0 +1,34 @@
+# Build directories
+build/
+Build/
+out/
+Debug/
+Release/
+.cache/
+
+# Compiled outputs
+*.o
+*.obj
+*.exe
+*.out
+*.elf
+*.bin
+*.hex
+*.map
+*.d
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
+compile_commands.json
+
+# Secrets
+.env
+*.pem
+*.key

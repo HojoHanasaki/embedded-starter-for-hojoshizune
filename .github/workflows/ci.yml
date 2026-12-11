@@ -1,0 +1,64 @@
+name: Public Tutorial CI & Desensitization Guard
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+jobs:
+  build-and-test-labs:
+    name: Build & Run All 4 C11 Labs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure CMake
+        run: cmake -S examples -B /tmp/labs-build
+      - name: Build all labs (-Wall -Wextra -Werror)
+        run: cmake --build /tmp/labs-build --parallel
+      - name: Run CTest suite
+        run: ctest --test-dir /tmp/labs-build --output-on-failure --verbose
+
+  desensitization-guard:
+    name: Public Desensitization & Secret Leak Guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan all files for secrets or non-sanitized private data
+        shell: python3 {0}
+        run: |
+          import os, pathlib, re, sys
+
+          # Generic secret & private-data guard (note: never embed real private literals in public CI!)
+          patterns = [
+              ("GitHub Token", re.compile(r"(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|gho_[A-Za-z0-9]{20,})")),
+              ("Private Key", re.compile(r"-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----")),
+              ("AWS Key", re.compile(r"AKIA[0-9A-Z]{16}")),
+              ("API Key", re.compile(r"(sk-[A-Za-z0-9]{24,}|AIza[0-9A-Za-z_-]{35})")),
+              ("Non-RFC Private LAN IPv4", re.compile(r"\b192\.168\.\d{1,3}\.\d{1,3}\b")),
+              ("ERP Internal Part Number", re.compile(r"\b(?:CRSN|ICSTM32|ICOPA|OTM1|CNR8|OTZ1)[A-Z0-9]{8,}\b")),
+              ("Hardcoded Real Password", re.compile(r'(?i)(?:wifi_pass|password)\s*=\s*"(?!YOUR_|DEMO_|CHANGE_ME|example)[^"]{5,}"')),
+          ]
+
+          errors = []
+          for dp, dns, fns in os.walk("."):
+              dns[:] = [d for d in dns if d != ".git"]
+              for fn in fns:
+                  p = pathlib.Path(dp) / fn
+                  if p.as_posix().endswith(".github/workflows/ci.yml"):
+                      continue
+                  sz = p.stat().st_size
+                  if sz > 10 * 1024 * 1024:
+                      errors.append(f"File >10MB: {p}")
+                  if sz < 2 * 1024 * 1024:
+                      txt = p.read_text(encoding="utf-8", errors="ignore")
+                      for name, rx in patterns:
+                          m = rx.search(txt)
+                          if m:
+                              errors.append(f"[{name}] in {p}: {m.group(0)[:24]}")
+
+          if errors:
+              for e in errors:
+                  print(f"::error::{e}")
+              sys.exit(1)
+          print("DESENSITIZATION & SECRET GUARD PASSED (0 leaks)")
