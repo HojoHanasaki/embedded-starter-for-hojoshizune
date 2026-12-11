@@ -8,7 +8,17 @@
 
 ---
 
-## 一、学习路线图（建议按顺序推进与打卡）
+## 一、专属硬件资料包（STM32H743IIT6 开发板）
+
+已为 `@HojoShizune` 准备好一块高性能 **STM32H743IIT6**（ARM Cortex-M7 · 480 MHz · 2 MB Flash · 1 MB RAM）开发板作为实战真机，配套官方资料与板级教程见下方网盘，**强烈建议搭配 [第 9 章：STM32H743IIT6 上手与 Cortex-M7 避坑手册](./docs/09-stm32h743iit6-board-guide.md) 一起使用**：
+
+- **资料包**：`【H743IIT6 IOT】【模组星球】STM32H743IIT6 开发板资料`
+- **百度网盘链接**：https://pan.baidu.com/s/1zEAHk2AYqk3hQPZjrAL9JQ?pwd=2x7i
+- **提取码**：`2x7i`
+
+---
+
+## 二、学习路线图（建议按顺序推进与打卡）
 
 | 阶段 | 教程章节 | 核心掌握目标 | 配套实战实验 |
 | :---: | :--- | :--- | :--- |
@@ -20,10 +30,11 @@
 | **Stage 6** | [第 6 章：工程架构 — Port 解耦、PC 仿真与掉电安全](./docs/06-architecture-hal-and-host-sim.md) | 硬件抽象虚函数表（Port Vtable）、PC 无硬件单测、Flash 先数据后魔数头 | [Lab 03](./examples/lab03_port_vtable_host_sim/) · [Lab 04](./examples/lab04_power_safe_storage/main.c) |
 | **Stage 7** | [第 7 章：嵌入式工程师必懂的硬件与 PCB 防坑](./docs/07-hardware-pcb-dfm-basics.md) | 看懂原理图、去耦电容与极性铁律、上电前测阻、避免炸板与连锡 | 焊接/上电核查表 |
 | **Stage 8** | [第 8 章：系统化排障心法与 Git 协作规范](./docs/08-debugging-and-git-workflow.md) | 先测物理层再查协议栈、二分定位法、`main` / `dev` / `debug` 标准分支流 | [CONTRIBUTING.md](./CONTRIBUTING.md) |
+| **Stage 9** | [第 9 章：STM32H743IIT6 专属开发板上手与避坑](./docs/09-stm32h743iit6-board-guide.md) | 7 天上板打卡路线、H7 DTCM/DMA 域与 D-Cache 一致性、BOOT0 救砖法 | 真机实战 + 网盘资料包 |
 
 ---
 
-## 二、零硬件快速上手：在 PC 上跑通全部 4 个 C11 实验
+## 三、零硬件快速上手：在 PC 上跑通全部 4 个 C11 实验
 
 不需要先买开发板！只要电脑装有 `gcc`（MinGW / MSYS2 / Linux / macOS）和 `cmake`，克隆后 30 秒就能把全部嵌入式核心模式跑一遍：
 
@@ -48,7 +59,7 @@ ctest --test-dir build --output-on-failure
 
 ---
 
-## 三、给 `@HojoShizune` 的学习建议
+## 四、给 `@HojoShizune` 的学习建议
 
 1. **先跑代码，再改代码**：每个 Lab 跑通后，试着故意改坏一个条件（比如把 CRC 改错 1 位、把按键毛刺拉长、把断电点挪动），亲眼看保护机制怎么触发。
 2. **用 `debug` 分支随便折腾**：本项目同样配置了 `main` / `dev` / `debug` 标准分支，学习笔记和魔改实验大胆建分支提交，练熟标准 Git 习惯。
@@ -56,14 +67,14 @@ ctest --test-dir build --output-on-failure
 
 ---
 
-## 四、仓库结构
+## 五、仓库结构
 
 ```text
 embedded-starter-for-hojoshizune/
-├── README.md                              # 学习路线图与快速启动指南
+├── README.md                              # 硬件资料入口、学习路线图与快速启动指南
 ├── CONTRIBUTING.md                        # 标准 Git 分支与提交规范
 ├── LICENSE                                # MIT 开源协议
-├── docs/                                  # 第 1~8 章系统化实战教程
+├── docs/                                  # 第 1~9 章系统化实战教程（含 STM32H743IIT6 专属指南）
 ├── examples/                              # 4 套原创脱敏、PC 可直接编译运行的 C11 Lab
 └── .github/workflows/ci.yml               # 自动 C11 编译测试 + 公开库脱敏防泄露守门
 ```
